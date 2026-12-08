@@ -66,16 +66,13 @@ $user = current_user();
     <div class="sidebar-footer">
         <div class="d-flex align-items-center justify-content-between gap-2">
             <div class="overflow-hidden">
-                <div class="text-truncate fw-medium" style="font-size: 0.84rem; color: #e2e8f0;">
                 <div class="text-truncate sidebar-user-name">
                     <?= htmlspecialchars($user['name'] ?? 'ผู้ใช้งาน') ?>
                 </div>
-                <div class="text-truncate" style="font-size: 0.74rem; color: #7c8ca3;">
                 <div class="text-truncate sidebar-user-role">
                     <?= is_admin() ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่หน่วยบริการ' ?>
                 </div>
             </div>
-            <a href="<?= url('pages/logout.php') ?>" class="btn btn-sm p-1 px-2" style="color: #9fb0c7;" title="ออกจากระบบ">
             <a href="<?= url('pages/logout.php') ?>" class="btn btn-sm p-1 px-2 sidebar-logout-btn" title="ออกจากระบบ">
                 <i class="bi bi-box-arrow-right"></i>
             </a>

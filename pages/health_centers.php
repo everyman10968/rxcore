@@ -15,10 +15,7 @@ $page_title = 'หน่วยบริการ / รพ.สต.';
 $flashMsg = '';
 $flashType = 'success';
 $generatedApiKeyInfo = null;
-
-// ตรวจสอบว่าตาราง rx_health_centers มีคอลัมน์ facility_type แล้วหรือยัง
-$probeHc = SupabaseService::select('rx_health_centers', 'select=*&limit=1');
-$hasFacilityTypeCol = !empty($probeHc) && array_key_exists('facility_type', $probeHc[0]);
+$hasFacilityTypeCol = null;
 
 function rxcore_infer_facility_type(array $hc): string {
     if (!empty($hc['facility_type']) && in_array($hc['facility_type'], ['HOSPITAL', 'PCU'], true)) {
@@ -67,6 +64,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && is_admin()) {
                     'is_active'   => $isActive,
                     'updated_at'  => gmdate('c'),
                 ];
+                if ($hasFacilityTypeCol === null) {
+                    $probeHc = SupabaseService::select('rx_health_centers', 'select=*&limit=1');
+                    $hasFacilityTypeCol = !empty($probeHc) && array_key_exists('facility_type', $probeHc[0]);
+                }
                 if ($hasFacilityTypeCol) {
                     $payload['facility_type'] = $facilityType;
                 }
@@ -127,6 +128,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && is_admin()) {
 }
 
 $centers = SupabaseService::select('rx_health_centers', 'select=*&order=hcode.asc');
+if ($hasFacilityTypeCol === null) {
+    $hasFacilityTypeCol = !empty($centers) && array_key_exists('facility_type', $centers[0]);
+}
 foreach ($centers as &$cRef) {
     $cRef['_type'] = rxcore_infer_facility_type($cRef);
 }

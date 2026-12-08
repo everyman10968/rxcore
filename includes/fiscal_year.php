@@ -13,6 +13,7 @@ class FiscalYearConfig {
 
     private const CONFIG_FILE = __DIR__ . '/../config/fiscal_years.json';
     private const DB_KEY = 'fiscal_years';
+    private static ?array $cachedAll = null;
 
     /**
      * คำนวณปีงบประมาณปัจจุบันตามปฏิทินราชการไทย (ต.ค.-ธ.ค. = ปีถัดไป)
@@ -63,6 +64,9 @@ class FiscalYearConfig {
      * @return array<int, array<string, mixed>>
      */
     public static function getAll(): array {
+        if (self::$cachedAll !== null) {
+            return self::$cachedAll;
+        }
         $decoded = null;
 
         // 1. ลองอ่านจาก Supabase rx_app_settings ก่อน (รองรับ Vercel Serverless)
@@ -85,6 +89,7 @@ class FiscalYearConfig {
         if (!is_array($decoded) || empty($decoded)) {
             $defaults = self::buildInitialDefaults();
             self::writeAll($defaults);
+            self::$cachedAll = $defaults;
             return $defaults;
         }
 
@@ -115,6 +120,7 @@ class FiscalYearConfig {
         if (empty($clean)) {
             $defaults = self::buildInitialDefaults();
             self::writeAll($defaults);
+            self::$cachedAll = $defaults;
             return $defaults;
         }
 
@@ -123,6 +129,7 @@ class FiscalYearConfig {
         if (!$hasDefault) {
             $items[0]['is_default'] = true;
         }
+        self::$cachedAll = $items;
         return $items;
     }
 
@@ -324,6 +331,7 @@ class FiscalYearConfig {
     }
 
     private static function writeAll(array $items): bool {
+        self::$cachedAll = null;
         $clean = array_values($items);
         $dbSaved = false;
 

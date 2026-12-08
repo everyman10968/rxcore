@@ -19,11 +19,15 @@ class MophNotifyService {
     public const API_ENDPOINT = 'https://morpromt2f.moph.go.th/api/notify/send';
     private const CONFIG_FILE = __DIR__ . '/../config/moph_notify.json';
     private const DB_KEY = 'moph_notify';
+    private static ?array $cachedConfig = null;
 
     /**
      * โหลดการตั้งค่า MOPH Notify (รวม fallback จาก Supabase และ .env)
      */
     public static function getConfig(): array {
+        if (self::$cachedConfig !== null) {
+            return self::$cachedConfig;
+        }
         $defaults = [
             'enabled'           => false,
             'client_key'        => (string)env('MOPH_CLIENT_KEY', ''),
@@ -65,6 +69,7 @@ class MophNotifyService {
             $defaults['secret_key'] = (string)env('MOPH_SECRET_KEY', '');
         }
 
+        self::$cachedConfig = $defaults;
         return $defaults;
     }
 
@@ -91,6 +96,7 @@ class MophNotifyService {
      */
     public static function saveConfig(array $input): bool {
         $current = self::getConfig();
+        self::$cachedConfig = null;
 
         $newClientKey = trim((string)($input['client_key'] ?? ''));
         $newSecretKey = trim((string)($input['secret_key'] ?? ''));

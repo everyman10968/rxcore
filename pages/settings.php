@@ -89,18 +89,29 @@ $fiscalYears = FiscalYearConfig::getAll();
 $defaultFiscalYear = FiscalYearConfig::getDefault();
 
 $mophCfg = MophNotifyService::getSafeConfig();
-$pendingNotifyCount = SupabaseService::count('rx_sync_log', 'moph_notify_status=eq.pending&sync_status=neq.running');
 
 $maskedDb = DatabaseConfig::getMaskedConfig();
 $dbStatus = DatabaseConfig::getStatus();
 
+$batchCounts = SupabaseService::countBatch([
+    'pending_notify'       => ['table' => 'rx_sync_log', 'filter' => 'moph_notify_status=eq.pending&sync_status=neq.running'],
+    'rx_drug_lookup'       => ['table' => 'rx_drug_lookup'],
+    'rx_drug_cost_history' => ['table' => 'rx_drug_cost_history'],
+    'rx_health_centers'    => ['table' => 'rx_health_centers'],
+    'rx_dispense'          => ['table' => 'rx_dispense', 'filter' => 'is_deleted=eq.false'],
+    'rx_sync_log'          => ['table' => 'rx_sync_log'],
+    'rx_user_profiles'     => ['table' => 'rx_user_profiles'],
+]);
+
+$pendingNotifyCount = $batchCounts['pending_notify'] ?? 0;
+
 $tableStats = [
-    'rx_drug_lookup'       => ['label' => 'ทะเบียนยามาตรฐาน', 'count' => SupabaseService::count('rx_drug_lookup')],
-    'rx_drug_cost_history' => ['label' => 'ประวัติต้นทุนยา', 'count' => SupabaseService::count('rx_drug_cost_history')],
-    'rx_health_centers'    => ['label' => 'หน่วยบริการ / รพ.สต.', 'count' => SupabaseService::count('rx_health_centers')],
-    'rx_dispense'          => ['label' => 'รายการจ่ายยาสะสม', 'count' => SupabaseService::count('rx_dispense', 'is_deleted=eq.false')],
-    'rx_sync_log'          => ['label' => 'ประวัติการ Sync', 'count' => SupabaseService::count('rx_sync_log')],
-    'rx_user_profiles'     => ['label' => 'บัญชีผู้ใช้งาน (Supabase)', 'count' => SupabaseService::count('rx_user_profiles')],
+    'rx_drug_lookup'       => ['label' => 'ทะเบียนยามาตรฐาน', 'count' => $batchCounts['rx_drug_lookup'] ?? 0],
+    'rx_drug_cost_history' => ['label' => 'ประวัติต้นทุนยา', 'count' => $batchCounts['rx_drug_cost_history'] ?? 0],
+    'rx_health_centers'    => ['label' => 'หน่วยบริการ / รพ.สต.', 'count' => $batchCounts['rx_health_centers'] ?? 0],
+    'rx_dispense'          => ['label' => 'รายการจ่ายยาสะสม', 'count' => $batchCounts['rx_dispense'] ?? 0],
+    'rx_sync_log'          => ['label' => 'ประวัติการ Sync', 'count' => $batchCounts['rx_sync_log'] ?? 0],
+    'rx_user_profiles'     => ['label' => 'บัญชีผู้ใช้งาน (Supabase)', 'count' => $batchCounts['rx_user_profiles'] ?? 0],
 ];
 
 require_once dirname(__DIR__) . '/includes/header.php';
